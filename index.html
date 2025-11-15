@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <!--title start-->
+
+  <h1 class="clean-title">📦 Manajemen Stok</h1>
+
+<style>
+
+    .developer-badge {
+    position: fixed;
+    top: 10px;
+    right: 15px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 8px 16px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 12px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+    z-index: 9999;
+}
+
+.clean-title {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 36px;
+  text-align: center;
+  color: #333;
+  border-bottom: 3px solid #007bff;
+  display: inline-block;
+  padding-bottom: 8px;
+  margin: 20px auto;
+}
+</style>
+
+  <title>Aplikasi Stock Barang</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --accent:#0b74de;
+      --danger:#e85a5a;
+      --muted:#6b7280;
+      --success:#16a34a;
+      --glass: rgba(255,255,255,0.7);
+    }
+    *{box-sizing:border-box}
+
+    
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#f7fbff,var(--bg));
+      color:#111827;
+      padding:24px;
+    }
+    .container{max-width:1100px;margin:0 auto}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    header h1{font-size:20px;margin:0}
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      padding:16px;
+      box-shadow:0 6px 18px rgba(15,23,42,0.06);
+      margin-bottom:16px;
+    }
+    .flex{display:flex;gap:12px;align-items:center}
+    .btn{
+      background:var(--accent);
+      color:white;
+      border:none;
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    .btn.secondary{background:transparent;color:var(--accent);border:1px solid rgba(11,116,222,0.12)}
+    .btn.danger{background:var(--danger);box-shadow:none}
+    .btn.warn{background:#f59e0b}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    input[type="text"], input[type="number"], select{
+      padding:8px 10px;border-radius:8px;border:1px solid #e6e9ee;background:transparent;
+      outline:none;
+    }
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th, td{padding:8px 10px;text-align:left;border-bottom:1px solid #eef2f7}
+    th{background:#fbfdff;position:sticky;top:0}
+    .small{font-size:13px;color:var(--muted)}
+    .low-stock{background:linear-gradient(90deg,rgba(248,113,113,0.08),transparent)}
+    .positive{color:var(--success);font-weight:600}
+    .negative{color:var(--danger);font-weight:600}
+    .right{text-align:right}
+    .muted{color:var(--muted)}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef2ff;color:var(--accent);font-weight:600;font-size:12px}
+    .actions button{margin-right:6px}
+    .hr{height:1px;background:#eef2f7;margin:12px 0;border-radius:2px}
+    footer{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+
+    /* modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center;z-index:60}
+    .modal{background:var(--card);padding:16px;border-radius:10px;width:680px;max-width:95%;box-shadow:0 10px 30px rgba(2,6,23,0.2)}
+    .modal h2{margin:0 0 8px 0}
+    .modal .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .modal .grid.full{grid-template-columns:1fr}
+    .close{background:transparent;border:0;font-weight:600;cursor:pointer;color:var(--muted)}
+    .muted-block{color:var(--muted);font-size:13px}
+
+    /* print */
+    @media print{
+      body{padding:0;background:white}
+      header, .controls, .btn, .modal-backdrop, footer{display:none}
+      .card{box-shadow:none;border-radius:0;padding:0}
+      table th, table td{font-size:12px}
+    }
+    /* responsive */
+    @media (max-width:720px){
+      .flex{flex-direction:column;align-items:stretch}
+      .controls{flex-direction:column}
+      .modal .grid{grid-template-columns:1fr}
+    }
+
+    
+  </style>
+</head>
+<body>
+
+    <div class="developer-badge">Hero Betutu Development</div>
+
+  <div class="container">
+    <header>
+      <h1>Aplikasi Stock Barang — Inventaris Sederhana</h1>
+      <div class="small muted">Disimpan di browser (localStorage)</div>
+    </header>
+
+    <div class="card" id="summaryCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:13px;color:var(--muted)">Total Produk</div>
+          <div style="font-size:20px;font-weight:700" id="totalProducts">0</div>
+        </div>
+        <div>
+          <div style="font-size:13px;color:var(--muted)">Total Stok (unit)</div>
+          <div style="font-size:20px;font-weight:700" id="totalUnits">0</div>
+        </div>
+        <div>
+          <div style="font-size:13px;color:var(--muted)">Total Nilai Persediaan</div>
+          <div style="font-size:20px;font-weight:700" id="totalValue">Rp 0</div>
+        </div>
+        <div class="flex" style="margin-left:auto">
+          <button class="btn" id="btnOpenAdd">+ Tambah Produk</button>
+          <button class="btn secondary" id="btnExportCsv">Export CSV</button>
+          <button class="btn secondary" id="btnPrint">Cetak</button>
+          <button class="btn danger" id="btnReset">Reset Data</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <input type="text" id="search" placeholder="Cari nama, SKU, kategori..." />
+        <select id="filterCategory">
+          <option value="">Semua Kategori</option>
+        </select>
+        <select id="sortBy">
+          <option value="name">Urut: Nama A → Z</option>
+          <option value="sku">SKU</option>
+          <option value="qty_desc">Stok: Terbanyak</option>
+          <option value="qty_asc">Stok: Terkecil</option>
+          <option value="value_desc">Nilai: Terbesar</option>
+          <option value="value_asc">Nilai: Terkecil</option>
+        </select>
+        <div style="margin-left:auto" class="small muted">Highlight <span class="badge">Stok rendah</span></div>
+      </div>
+
+      <div style="overflow:auto">
+        <table id="tableStock">
+          <thead>
+            <tr>
+              <th style="width:40px">#</th>
+              <th>Nama Produk</th>
+              <th>SKU</th>
+              <th>Kategori</th>
+              <th class="right">Harga</th>
+              <th class="right">Stok</th>
+              <th class="right">Nilai</th>
+              <th style="width:220px">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyStock">
+            <!-- rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Riwayat Transaksi Terakhir</h3>
+      <div style="overflow:auto">
+        <table id="tableHistory">
+          <thead>
+            <tr>
+              <th style="width:36px">#</th>
+              <th>Waktu</th>
+              <th>Jenis</th>
+              <th>Produk</th>
+              <th class="right">Qty</th>
+              <th class="right">Sisa Stok</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyHistory"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer class="small muted">Tips: gunakan tombol "Tambah Stok" atau "Kurangi Stok" pada kolom aksi. Data tersimpan di browser Anda.</footer>
+  </div>
+
+  <!-- Modal backdrop -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h2 id="modalTitle">Tambah Produk</h2>
+        <button class="close" id="btnModalClose">Tutup ✕</button>
+      </div>
+
+      <form id="productForm">
+        <div class="grid">
+          <div>
+            <label class="small">Nama Produk</label><br/>
+            <input type="text" id="p_name" required placeholder="Contoh: Sabun Mandi" />
+          </div>
+          <div>
+            <label class="small">SKU (kode)</label><br/>
+            <input type="text" id="p_sku" placeholder="Contoh: SB001" />
+          </div>
+
+          <div>
+            <label class="small">Kategori</label><br/>
+            <input type="text" id="p_category" placeholder="Contoh: Hygiene" />
+          </div>
+          <div>
+            <label class="small">Harga per unit (Rp)</label><br/>
+            <input type="number" id="p_price" min="0" value="0" />
+          </div>
+
+          <div>
+            <label class="small">Jumlah Awal</label><br/>
+            <input type="number" id="p_qty" min="0" value="0" />
+          </div>
+          <div>
+            <label class="small">Minimal Stok (peringatan)</label><br/>
+            <input type="number" id="p_min" min="0" value="1" />
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button type="button" class="btn secondary" id="btnCancelModal">Batal</button>
+          <button type="submit" class="btn" id="btnSaveProduct">Simpan Produk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Simple confirm -->
+  <div id="confirmBox" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;background:var(--card);padding:12px;border-radius:10px;box-shadow:0 10px 30px rgba(2,6,23,0.2)">
+    <div id="confirmText">Apakah Anda yakin?</div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+      <button class="btn secondary" id="confirmNo">Tidak</button>
+      <button class="btn danger" id="confirmYes">Ya</button>
+    </div>
+  </div>
+
+  <script>
+    /***********************
+     * Storage keys + utils
+     ***********************/
+    const STORAGE_KEY_PRODUCTS = 'stock_products_v1';
+    const STORAGE_KEY_HISTORY = 'stock_history_v1';
+
+    const el = id => document.getElementById(id);
+
+    function rupiah(n){
+      n = Number(n)||0;
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    function uid(prefix='id'){
+      return prefix + '_' + Math.random().toString(36).slice(2,9);
+    }
+
+    /***********************
+     * Initial data & state
+     ***********************/
+    let products = JSON.parse(localStorage.getItem(STORAGE_KEY_PRODUCTS) || '[]');
+    let history = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+
+    // sample if empty (comment out or remove)
+    if(products.length === 0){
+      products = [
+        {id: uid('p'), name: 'Sabun Mandi', sku: 'SB001', category:'Hygiene', price:12000, qty:25, min:5},
+        {id: uid('p'), name: 'Roti Tawar', sku: 'RT001', category:'Makanan', price:8000, qty:40, min:10},
+      ];
+      history = [
+        {id: uid('h'), ts: new Date().toISOString(), type:'in', pid: products[0].id, productName:products[0].name, qty:25, note:'Stok awal'},
+        {id: uid('h'), ts: new Date().toISOString(), type:'in', pid: products[1].id, productName:products[1].name, qty:40, note:'Stok awal'},
+      ];
+      saveAll();
+    }
+
+    /***********************
+     * Save / Load helpers
+     ***********************/
+    function saveAll(){
+      localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+      render();
+    }
+
+    /***********************
+     * Render functions
+     ***********************/
+    function render(){
+      renderSummary();
+      renderTable();
+      renderHistory();
+      populateCategoryFilter();
+    }
+
+    function renderSummary(){
+      const totalProducts = products.length;
+      const totalUnits = products.reduce((s,p)=>s + Number(p.qty),0);
+      const totalValue = products.reduce((s,p)=>s + (Number(p.qty) * Number(p.price || 0)),0);
+      el('totalProducts').textContent = totalProducts;
+      el('totalUnits').textContent = totalUnits;
+      el('totalValue').textContent = rupiah(totalValue);
+    }
+
+    function renderTable(){
+      const tbody = el('tbodyStock');
+      tbody.innerHTML = '';
+      const search = el('search').value.trim().toLowerCase();
+      const filterCat = el('filterCategory').value;
+      const sortBy = el('sortBy').value;
+
+      let list = products.slice();
+
+      // filter
+      if(search){
+        list = list.filter(p => (p.name||'').toLowerCase().includes(search) || (p.sku||'').toLowerCase().includes(search) || (p.category||'').toLowerCase().includes(search));
+      }
+      if(filterCat){
+        list = list.filter(p => p.category === filterCat);
+      }
+
+      // sort
+      list.sort((a,b) => {
+        switch(sortBy){
+          case 'name': return (a.name||'').localeCompare(b.name||'');
+          case 'sku': return (a.sku||'').localeCompare(b.sku||'');
+          case 'qty_desc': return (b.qty||0) - (a.qty||0);
+          case 'qty_asc': return (a.qty||0) - (b.qty||0);
+          case 'value_desc': return ((b.qty||0)*(b.price||0)) - ((a.qty||0)*(a.price||0));
+          case 'value_asc': return ((a.qty||0)*(a.price||0)) - ((b.qty||0)*(b.price||0));
+          default: return 0;
+        }
+      });
+
+      list.forEach((p,i) => {
+        const tr = document.createElement('tr');
+        if(Number(p.qty) <= Number(p.min || 0)) tr.classList.add('low-stock');
+        tr.innerHTML = `
+          <td>${i+1}</td>
+          <td><strong>${escapeHtml(p.name)}</strong><div class="small muted">${escapeHtml(p.name)} </div></td>
+          <td>${escapeHtml(p.sku||'')}</td>
+          <td>${escapeHtml(p.category||'')}</td>
+          <td class="right">${rupiah(p.price||0)}</td>
+          <td class="right">${p.qty}</td>
+          <td class="right">${rupiah((p.qty||0) * (p.price||0))}</td>
+          <td class="actions right">
+            <button class="btn secondary" onclick="openAdjust('${p.id}','in')">+ Stok</button>
+            <button class="btn warn" onclick="openAdjust('${p.id}','out')">- Stok</button>
+            <button class="btn secondary" onclick="openEdit('${p.id}')">Edit</button>
+            <button class="btn danger" onclick="confirmDeleteProduct('${p.id}')">Hapus</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if(list.length === 0){
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="8" class="muted small">Tidak ada produk yang sesuai filter / pencarian.</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderHistory(){
+      const tbody = el('tbodyHistory');
+      tbody.innerHTML = '';
+      const data = history.slice().sort((a,b)=> new Date(b.ts) - new Date(a.ts)).slice(0,50);
+      data.forEach((h,i)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i+1}</td>
+          <td>${new Date(h.ts).toLocaleString()}</td>
+          <td>${h.type === 'in' ? '<span class="positive">Masuk</span>' : '<span class="negative">Keluar</span>'}</td>
+          <td>${escapeHtml(h.productName||'')}</td>
+          <td class="right">${h.qty}</td>
+          <td class="right">${h.remaining}</td>
+          <td>${escapeHtml(h.note||'')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if(data.length === 0){
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="7" class="muted small">Belum ada transaksi.</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function populateCategoryFilter(){
+      const select = el('filterCategory');
+      const cats = Array.from(new Set(products.map(p=>p.category).filter(Boolean)));
+      const current = select.value;
+      select.innerHTML = '<option value="">Semua Kategori</option>';
+      cats.forEach(c=>{
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        if(c === current) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    /***********************
+     * Modal: Add / Edit product
+     ***********************/
+    const modalBackdrop = el('modalBackdrop');
+    const form = el('productForm');
+    let editingProductId = null;
+
+    function openAdd(){
+      editingProductId = null;
+      el('modalTitle').textContent = 'Tambah Produk';
+      form.reset();
+      el('p_price').value = 0;
+      el('p_qty').value = 0;
+      el('p_min').value = 1;
+      showModal();
+    }
+
+    function openEdit(pid){
+      const p = products.find(x=>x.id===pid);
+      if(!p) return alert('Produk tidak ditemukan');
+      editingProductId = pid;
+      el('modalTitle').textContent = 'Edit Produk';
+      el('p_name').value = p.name;
+      el('p_sku').value = p.sku || '';
+      el('p_category').value = p.category || '';
+      el('p_price').value = p.price || 0;
+      el('p_qty').value = p.qty || 0;
+      el('p_min').value = p.min || 1;
+      showModal();
+    }
+
+    function showModal(){
+      modalBackdrop.style.display = 'flex';
+      modalBackdrop.setAttribute('aria-hidden','false');
+      el('p_name').focus();
+    }
+
+    function hideModal(){
+      modalBackdrop.style.display = 'none';
+      modalBackdrop.setAttribute('aria-hidden','true');
+    }
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      const name = el('p_name').value.trim();
+      if(!name) return alert('Nama produk wajib diisi');
+      const sku = el('p_sku').value.trim();
+      const category = el('p_category').value.trim();
+      const price = Number(el('p_price').value) || 0;
+      const qty = Number(el('p_qty').value) || 0;
+      const min = Number(el('p_min').value) || 0;
+
+      if(editingProductId){
+        const p = products.find(x=>x.id===editingProductId);
+        if(!p) return alert('Produk tidak ditemukan (edit)');
+        // if qty changed, record history delta
+        const prevQty = Number(p.qty||0);
+        p.name = name; p.sku = sku; p.category = category; p.price = price; p.qty = qty; p.min = min;
+        // record difference if any
+        if(qty !== prevQty){
+          const diff = qty - prevQty;
+          history.push({
+            id: uid('h'),
+            ts: new Date().toISOString(),
+            type: diff>0 ? 'in' : 'out',
+            pid: p.id,
+            productName: p.name,
+            qty: Math.abs(diff),
+            remaining: qty,
+            note: 'Penyesuaian (edit produk)'
+          });
+        }
+      } else {
+        const p = {id: uid('p'), name, sku, category, price, qty, min};
+        products.push(p);
+        history.push({
+          id: uid('h'),
+          ts: new Date().toISOString(),
+          type: 'in',
+          pid: p.id,
+          productName: p.name,
+          qty: qty,
+          remaining: qty,
+          note: 'Stok awal / tambah produk'
+        });
+      }
+
+      saveAll();
+      hideModal();
+    });
+
+    el('btnOpenAdd').addEventListener('click', openAdd);
+    el('btnModalClose').addEventListener('click', hideModal);
+    el('btnCancelModal').addEventListener('click', hideModal);
+    modalBackdrop.addEventListener('click', function(e){
+      if(e.target === modalBackdrop) hideModal();
+    });
+
+    /***********************
+     * Stock adjust (in/out)
+     ***********************/
+    function openAdjust(pid, type){
+      const p = products.find(x=>x.id===pid);
+      if(!p) return alert('Produk tidak ditemukan');
+      const qtyStr = prompt(`${type === 'in' ? 'Tambah' : 'Kurangi'} stok untuk "${p.name}"\nMasukkan jumlah (angka):`, '1');
+      if(qtyStr === null) return;
+      const qty = Math.floor(Number(qtyStr));
+      if(!Number.isFinite(qty) || qty <= 0) return alert('Masukkan angka positif');
+      const note = prompt('Catatan (opsional):','-') || '-';
+      if(type === 'in'){
+        p.qty = Number(p.qty || 0) + qty;
+        history.push({id: uid('h'), ts: new Date().toISOString(), type:'in', pid:p.id, productName:p.name, qty:qty, remaining:p.qty, note});
+      } else {
+        if(qty > (p.qty||0)) {
+          if(!confirm('Jumlah lebih besar dari stok saat ini. Lanjutkan dan membuat stok negatif?')) return;
+        }
+        p.qty = Number(p.qty || 0) - qty;
+        history.push({id: uid('h'), ts: new Date().toISOString(), type:'out', pid:p.id, productName:p.name, qty:qty, remaining:p.qty, note});
+      }
+      saveAll();
+    }
+
+    /***********************
+     * Delete product (confirm)
+     ***********************/
+    function confirmDeleteProduct(pid){
+      if(!confirm('Hapus produk beserta riwayat terkait? Tindakan ini tidak bisa dibatalkan.')) return;
+      // remove product
+      products = products.filter(p=>p.id !== pid);
+      // remove history entries for pid (optional)
+      history = history.filter(h=>h.pid !== pid);
+      saveAll();
+    }
+
+    /***********************
+     * Export CSV
+     ***********************/
+    function exportCSV(){
+      // products table
+      const header = ['Nama Produk','SKU','Kategori','Harga','Stok','Minimal Stok','Nilai Persediaan'];
+      const rows = products.map(p=>[
+        p.name, p.sku||'', p.category||'', Number(p.price||0), Number(p.qty||0), Number(p.min||0), Number(p.price||0) * Number(p.qty||0)
+      ]);
+      const csv = [header, ...rows].map(r => r.map(cell => `"${String(cell).replace(/"/g,'""')}"`).join(',')).join('\\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `stock_export_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    el('btnExportCsv').addEventListener('click', exportCSV);
+
+    /***********************
+     * Print
+     ***********************/
+    el('btnPrint').addEventListener('click', () => {
+      window.print();
+    });
+
+    /***********************
+     * Reset data
+     ***********************/
+    el('btnReset').addEventListener('click', () => {
+      if(!confirm('Reset semua data produk & riwayat?')) return;
+      products = []; history = [];
+      saveAll();
+    });
+
+    /***********************
+     * Search / filter events
+     ***********************/
+    ['search','filterCategory','sortBy'].forEach(id=>{
+      el(id).addEventListener('input', renderTable);
+      el(id).addEventListener('change', renderTable);
+    });
+
+    /***********************
+     * Utility: escape
+     ***********************/
+    function escapeHtml(s){
+      if(s === undefined || s === null) return '';
+      return String(s)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#039;');
+    }
+
+    /***********************
+     * Edit via global functions
+     * (exposed for inline onclick in rows)
+     ***********************/
+    window.openEdit = openEdit;
+    window.openAdjust = openAdjust;
+    window.confirmDeleteProduct = confirmDeleteProduct;
+
+    /***********************
+     * Initialization
+     ***********************/
+    render();
+
+    /***********************
+     * Extra: keyboard shortcuts
+     ***********************/
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'n' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); openAdd(); }
+      if(e.key === 'f' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); el('search').focus(); }
+    });
+  </script>
+</body>
+</html>
